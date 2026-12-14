@@ -19,6 +19,9 @@ int main() {
         } else {
             std::cin >> index;
             std::vector<int> res = x.find(index);
+            if (res.size() == 0) {
+                std::cout << "null\n";
+            }
             for (int i = 0; i < res.size(); i++) {
                 std::cout << res[i] << " ";
             }

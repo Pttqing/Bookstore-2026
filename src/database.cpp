@@ -36,12 +36,11 @@ int DataBase::getHeadPos(const Key &key) {
         if (!(key < now_head.max_key)) {
             return now_pos;
         }
-        now_pos = now_head.nxt;
-        if (!now_pos) {
+        if (!now_head.nxt) {
             return now_pos;
         }
+        now_pos = now_head.nxt;
     }
-    return now_pos;
 }
 
 void DataBase::getKey(Key &res, std::string s, int value) {
@@ -68,12 +67,11 @@ void DataBase::merge(int pos) {
     while (1) {
         HeadNode tmp;
         head_river.read(tmp, pos);
-        if (!tmp.pre && tryMerge(tmp.pre)) {
+        if (tmp.pre != 0 && tryMerge(tmp.pre)) {
             pos = tmp.pre;
             continue;
         }
-        if (!tmp.nxt && tryMerge(pos)) {
-            pos = tmp.nxt;
+        if (tmp.nxt != 0 && tryMerge(pos)) {
             continue;
         }
         break;
@@ -98,18 +96,18 @@ bool DataBase::tryMerge(int left_pos) {
         left_contents.content[i + left.content_size] = right_contents.content[i];
     }
     left.min_key = left_contents.content[0];
-    left.max_key = left_contents.content[left.content_size - 1];
     left.content_size += right.content_size;
+    left.max_key = left_contents.content[left.content_size - 1];
     left.nxt = right.nxt;
 
     content_river.update(left_contents, left.content_pos);
-    if (!right.nxt) {
+    if (right.nxt) {
         HeadNode tmp;
         head_river.read(tmp, right.nxt);
         tmp.pre = right.pre;
         head_river.update(tmp, right.nxt);
     }
-    head_river.update(left, right.pre);
+    head_river.update(left, left_pos);
     return 1;
 }
 
@@ -127,7 +125,7 @@ void DataBase::split(HeadNode &head, int head_pos, Contents contents) {
         contents1.content[i] = contents.content[i];
     }
     for (int i = head1.content_size; i < head.content_size; i++) {
-        contents2.content[i] = contents.content[i];
+        contents2.content[i - head1.content_size] = contents.content[i];
     }
     head1.content_pos = head.content_pos;
     content_river.update(contents1, head1.content_pos);
@@ -197,13 +195,13 @@ void DataBase::erase(std::string index, int value) {
     }
     Key temp;
     getKey(temp, index, value);
-    int head_pos = getHeadPos(temp);
+    int new_head_pos = getHeadPos(temp);
     HeadNode head;
-    head_river.read(head, head_pos);
+    head_river.read(head, new_head_pos);
     Contents contents;
     content_river.read(contents, head.content_pos);
     int erase_pos = getContentPos(contents, temp, head.content_size);
-    if (erase_pos > head.content_size || temp < contents.content[erase_pos]) {
+    if (erase_pos >= head.content_size || temp < contents.content[erase_pos]) {
         return ;
     }
     for (int i = erase_pos; i < head.content_size - 1; i++) {
@@ -237,9 +235,9 @@ void DataBase::erase(std::string index, int value) {
     }
     head.min_key = contents.content[0];
     head.max_key = contents.content[head.content_size - 1];
-    head_river.update(head, head_pos);
+    head_river.update(head, new_head_pos);
     content_river.update(contents, head.content_pos);
-    merge(head_pos);
+    merge(new_head_pos);
 }
 std::vector<int> DataBase::find(std::string index) {
     std::vector<int> res;
@@ -251,7 +249,7 @@ std::vector<int> DataBase::find(std::string index) {
     int head_pos = getHeadPos(tmp);
     HeadNode head;
     bool isFirstBlock = 1;
-    while (!head_pos) {
+    while (head_pos) {
         head_river.read(head, head_pos);
         Contents contents;
         content_river.read(contents, head.content_pos);
