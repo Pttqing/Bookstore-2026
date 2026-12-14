@@ -1,4 +1,4 @@
-#include <../include/database.h>
+#include "database.h"
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -41,6 +41,7 @@ int DataBase::getHeadPos(const Key &key) {
             return now_pos;
         }
     }
+    return now_pos;
 }
 
 void DataBase::getKey(Key &res, std::string s, int value) {

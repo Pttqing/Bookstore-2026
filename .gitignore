@@ -1,2 +1,5 @@
 requirements.md
 testcases/
+build/
+*_head
+*_content
