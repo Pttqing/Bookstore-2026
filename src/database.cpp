@@ -31,9 +31,9 @@ int DataBase::getHeadPos(const Key &key) {
     }
     int now_pos = head_pos;
     HeadNode now_head;
-    while (!now_pos) {
+    while (now_pos) {
         head_river.read(now_head, now_pos);
-        if (key < now_head.max_key) {
+        if (!(key < now_head.max_key)) {
             return now_pos;
         }
         now_pos = now_head.nxt;
