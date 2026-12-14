@@ -32,7 +32,8 @@ private:
     int getHeadPos(const Key &key);
     int getContentPos(const Contents &contents, const Key &x, int size);
     void split(HeadNode &head, int head_pos, Contents contents);
-    void tryMerge(int left_pos);
+    bool tryMerge(int left_pos);
+    void merge(int pos);
 public:
     DataBase();
     void insert(std::string index, int value);

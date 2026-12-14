@@ -1,4 +1,5 @@
 #include <../include/database.h>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 
@@ -62,19 +63,53 @@ int DataBase::getContentPos(const Contents &contents, const Key &x, int size) {
     }
     return l;
 }
-void DataBase::tryMerge(int left_pos) {
+void DataBase::merge(int pos) {
+    while (1) {
+        HeadNode tmp;
+        head_river.read(tmp, pos);
+        if (!tmp.pre && tryMerge(tmp.pre)) {
+            pos = tmp.pre;
+            continue;
+        }
+        if (!tmp.nxt && tryMerge(pos)) {
+            pos = tmp.nxt;
+            continue;
+        }
+        break;
+    }
+}
+bool DataBase::tryMerge(int left_pos) {
     HeadNode left;
     head_river.read(left, left_pos);
     int right_pos = left.nxt;
     if (!right_pos) {
-        return ;
+        return 0;
     }
     HeadNode right;
     head_river.read(right, right_pos);
     if (right.content_size + left.content_size > BlockSize) {
-        return ;
+        return 0;
     }
-    
+    Contents left_contents, right_contents;
+    content_river.read(left_contents, left.content_pos);
+    content_river.read(right_contents, right.content_pos);
+    for (int i = 0; i < right.content_size; i++) {
+        left_contents.content[i + left.content_size] = right_contents.content[i];
+    }
+    left.min_key = left_contents.content[0];
+    left.max_key = left_contents.content[left.content_size - 1];
+    left.content_size += right.content_size;
+    left.nxt = right.nxt;
+
+    content_river.update(left_contents, left.content_pos);
+    if (!right.nxt) {
+        HeadNode tmp;
+        head_river.read(tmp, right.nxt);
+        tmp.pre = right.pre;
+        head_river.update(tmp, right.nxt);
+    }
+    head_river.update(left, right.pre);
+    return 1;
 }
 
 void DataBase::split(HeadNode &head, int head_pos, Contents contents) {
@@ -175,12 +210,65 @@ void DataBase::erase(std::string index, int value) {
     }
     head.content_size--;
     if (head.content_size == 0) {
+        int pre = head.pre, nxt = head.nxt;
+        if (pre != 0) {
+            HeadNode pre_head;
+            head_river.read(pre_head, pre);
+            pre_head.nxt = head.nxt;
+            head_river.update(pre_head, pre);
+        } else {
+            head_pos = nxt;
+            head_river.write_info(head_pos, 1);
+        }
+        if (nxt != 0) {
+            HeadNode nxt_head;
+            head_river.read(nxt_head, nxt);
+            nxt_head.pre = head.pre;
+            head_river.update(nxt_head, nxt);
+        }
 
+        if (pre != 0) {
+            merge(pre);
+        } else if (nxt != 0) {
+            merge(nxt);
+        }
+        return ;
     }
     head.min_key = contents.content[0];
     head.max_key = contents.content[head.content_size - 1];
-
+    head_river.update(head, head_pos);
+    content_river.update(contents, head.content_pos);
+    merge(head_pos);
 }
 std::vector<int> DataBase::find(std::string index) {
-
+    std::vector<int> res;
+    if (!head_pos) {
+        return res;
+    }
+    Key tmp;
+    getKey(tmp, index, 0);
+    int head_pos = getHeadPos(tmp);
+    HeadNode head;
+    bool isFirstBlock = 1;
+    while (!head_pos) {
+        head_river.read(head, head_pos);
+        Contents contents;
+        content_river.read(contents, head.content_pos);
+        int pos;
+        if (isFirstBlock) {
+            pos = getContentPos(contents, tmp, head.content_size);
+        } else {
+            pos = 0;
+        }
+        isFirstBlock = 0;
+        for (int i = pos; i < head.content_size; i++) {
+            if (std::strcmp(tmp.index, contents.content[i].index) == 0) {
+                res.push_back(contents.content[i].value);
+            } else {
+                return res;
+            }
+        }
+        head_pos = head.nxt;
+    }
+    return res;
 }
