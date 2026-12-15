@@ -14,13 +14,13 @@ struct Account {
 
 class AccountManager {
 private:
-    AccountManager();
     MemoryRiver<Account, 1> account_river;
     DataBase account_pos;
     int account_num;
     std::vector<std::pair<Account, int>> login_stack;
     int GetAccount(std::string userId);
 public:
+    AccountManager();
     void Login(std::string userId, std::string password, bool isPrivilegeBigger);
     void Logout();
     void UserAdd(std::string userId, std::string password, int privilege, std::string userName);

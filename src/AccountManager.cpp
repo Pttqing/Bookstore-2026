@@ -7,6 +7,7 @@ AccountManager::AccountManager() : account_river("account_contents_file"), accou
     if (!std::filesystem::exists("account_contents_file")) {
         account_river.initialise();
         account_river.write_info(0, 1);
+        UserAdd("root", "sjtu", 7, "root");
     }
     login_stack.clear();
 }
