@@ -14,8 +14,8 @@ bool Key::operator < (const Key &x1) const {
     return value < x1.value;
 }
 
-DataBase::DataBase() : head_river("database_head"), content_river("database_content") {
-    if (!std::filesystem::exists("database_head") || !std::filesystem::exists("database_content")) {
+DataBase::DataBase(std::string Name) : head_river(Name + "_head_file"), content_river(Name + "_content_file") {
+    if (!std::filesystem::exists(Name + "_head_file") || !std::filesystem::exists(Name + "_content_file")) {
         head_river.initialise();
         content_river.initialise();
         head_river.write_info(0, 1);

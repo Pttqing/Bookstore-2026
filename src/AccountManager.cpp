@@ -1,11 +1,85 @@
 #include "AccountManager.h"
+#include "database.h"
+#include <filesystem>
 
-AccountManager::AccountManager() {
-    
+AccountManager::AccountManager() : account_river("account_contents_file"), account_pos("account_pos"),
+                                   account_num(0) {
+    if (!std::filesystem::exists("account_contents_file")) {
+        account_river.initialise();
+        account_river.write_info(0, 1);
+    }
+    login_stack.clear();
+}
+int AccountManager::GetAccount(std::string userId) {
+    std::vector<int> res = account_pos.find(userId);
+    if (res.empty()) {
+        return -1;
+    } else {
+        return res[0];
+    }
 }
 
-void AccountManager::Login(std::string userId, std::string password, bool isPrivilegeBigger);
-void AccountManager::Logout();
-void AccountManager::UserAdd(std::string userId, std::string password, int privilege, std::string userName);
-void AccountManager::ChangePassword(std::string userId, std::string currentPassword, std::string newPassword, bool isPrivilegeSeven);
-void AccountManager::UserDelete(std::string userId);
+void AccountManager::Login(std::string userId, std::string password, bool isPrivilegeBigger) {
+    int pos = GetAccount(userId);
+    if (pos == -1) {
+        return ;
+    }
+    Account now;
+    account_river.read(now, pos);
+    if (!isPrivilegeBigger && password != now.password) {
+        return ;
+    }
+    login_stack.push_back(std::make_pair(now, -1));
+    now.logged++;
+    account_river.update(now, pos);
+}
+void AccountManager::Logout() {
+    if (login_stack.empty()) {
+        return ;
+    }
+    std::string userId = login_stack[login_stack.size() - 1].first.userId;
+    int pos = GetAccount(userId);
+    Account now;
+    account_river.read(now, pos);
+    now.logged--;
+    account_river.update(now, pos);
+    login_stack.pop_back();
+}
+void AccountManager::UserAdd(std::string userId, std::string password, int privilege, std::string userName) {
+    int pos = GetAccount(userId);
+    if (pos != -1) {
+        return ;
+    }
+    Account new_account;
+    std::strcpy(new_account.password, password.c_str());
+    std::strcpy(new_account.userName, userName.c_str());
+    std::strcpy(new_account.userId, userId.c_str());
+    new_account.privilege = privilege;
+    int new_pos = account_river.write(new_account);
+    account_pos.insert(userId, new_pos);
+}
+void AccountManager::ChangePassword(std::string userId, std::string currentPassword, std::string newPassword, bool isPrivilegeSeven) {
+    int pos = GetAccount(userId);
+    if (pos == -1) {
+        return ;
+    }
+    Account now;
+    account_river.read(now, pos);
+    if (!isPrivilegeSeven && currentPassword != now.password) {
+        return ;
+    }
+    std::strcpy(now.password, newPassword.c_str());
+    account_river.update(now, pos);
+}
+void AccountManager::UserDelete(std::string userId) {
+    int pos = GetAccount(userId);
+    if (pos == -1) {
+        return ;
+    }
+    Account now;
+    account_river.read(now, pos);
+    if (now.logged != 0) {
+        return ;
+    }
+    account_pos.erase(userId, pos);
+}

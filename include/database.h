@@ -35,7 +35,7 @@ private:
     bool tryMerge(int left_pos);
     void merge(int pos);
 public:
-    DataBase();
+    DataBase(std::string Name);
     void insert(std::string index, int value);
     void erase(std::string index, int value);
     std::vector<int> find(std::string index);

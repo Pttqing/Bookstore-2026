@@ -4,10 +4,12 @@
 #include "MemoryRiver.hpp"
 #include "database.h"
 #include <string>
+#include <vector>
 const int MAXSIZE = 30;
 struct Account {
-    char userId[MAXSIZE + 1], password[MAXSIZE + 1], userName[MAXSIZE + 1];
+    char password[MAXSIZE + 1], userName[MAXSIZE + 1], userId[MAXSIZE + 1];
     int privilege = 0;
+    int logged = 0;
 };
 
 class AccountManager {
@@ -15,6 +17,9 @@ private:
     AccountManager();
     MemoryRiver<Account, 1> account_river;
     DataBase account_pos;
+    int account_num;
+    std::vector<std::pair<Account, int>> login_stack;
+    int GetAccount(std::string userId);
 public:
     void Login(std::string userId, std::string password, bool isPrivilegeBigger);
     void Logout();
