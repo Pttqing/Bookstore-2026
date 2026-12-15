@@ -30,19 +30,21 @@ void AccountManager::Login(std::string userId, std::string password, bool isPriv
     if (!isPrivilegeBigger && password != now.password) {
         return ;
     }
-    login_stack.push_back(std::make_pair(now, -1));
-    now.logged++;
+    LoginStatus tmp;
+    tmp.privilege = now.privilege;
+    tmp.selectbook = -1;
+    std::strcpy(tmp.userId, now.userId);
+    login_stack.push_back(tmp);
     account_river.update(now, pos);
 }
 void AccountManager::Logout() {
     if (login_stack.empty()) {
         return ;
     }
-    std::string userId = login_stack[login_stack.size() - 1].first.userId;
+    std::string userId = login_stack[login_stack.size() - 1].userId;
     int pos = GetAccount(userId);
     Account now;
     account_river.read(now, pos);
-    now.logged--;
     account_river.update(now, pos);
     login_stack.pop_back();
 }
@@ -79,8 +81,10 @@ void AccountManager::UserDelete(std::string userId) {
     }
     Account now;
     account_river.read(now, pos);
-    if (now.logged != 0) {
-        return ;
+    for (auto x : login_stack) {
+        if (userId == x.userId) {
+            return ;
+        }
     }
     account_pos.erase(userId, pos);
 }
