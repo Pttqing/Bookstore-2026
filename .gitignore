@@ -3,3 +3,4 @@ testcases/
 build/
 *_head
 *_content
+*_file
