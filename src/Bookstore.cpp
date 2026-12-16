@@ -140,11 +140,11 @@ std::string Bookstore::runline(std::string s) {
     if (tokens[0] == "quit" || tokens[0] == "exit") {
         return "";
     } else if (tokens[0] == "su") {
-        if (tokens.size() != 2 || tokens.size() != 3) {
+        if (tokens.size() != 2 && tokens.size() != 3) {
             throw invalid{};
         }
         if (tokens.size() == 3) {
-            if (!IsUserInfoValid_1(tokens[0]) || !IsUserInfoValid_1(tokens[1])) {
+            if (!IsUserInfoValid_1(tokens[1]) || !IsUserInfoValid_1(tokens[2])) {
                 throw invalid{};
             }
             if (!accountmanager.Login(tokens[1], tokens[2], 0)) {
@@ -152,7 +152,7 @@ std::string Bookstore::runline(std::string s) {
             }
             return "";
         } else {
-            if (!IsUserInfoValid_1(tokens[0])) {
+            if (!IsUserInfoValid_1(tokens[1])) {
                 throw invalid{};
             }
             if (accountmanager.getCurrentPrivilege() <= accountmanager.getTargetPrivilege(tokens[1])) {
@@ -183,7 +183,7 @@ std::string Bookstore::runline(std::string s) {
         }
         return "";
     } else if (tokens[0] == "passwd") {
-        if (tokens.size() != 3 || tokens.size() != 4) {
+        if (tokens.size() != 3 && tokens.size() != 4) {
             throw invalid{};
         }
         if (tokens.size() == 4) {
