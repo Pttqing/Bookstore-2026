@@ -33,6 +33,8 @@ void LogManager::InsertFinance(double finance) {
     tmp.pre = finance_head_pos;
     tmp.val = finance;
     finance_head_pos = finance_river.write(tmp);
+    finance_river.write_info(finance_size, 1);
+    finance_river.write_info(finance_head_pos, 2);
 }
 int LogManager::getFinanceSize() {
     return finance_size;

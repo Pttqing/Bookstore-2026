@@ -35,6 +35,7 @@ private:
     bool IslogInfoValid(std::string s);
     long long Tolong(std::string s);
     double Todouble(std::string s);
+    std::string Changetostring(double t);
 public:
     Bookstore();
     void run();

@@ -127,6 +127,12 @@ double Bookstore::Todouble(std::string s){
     res /= dotflag;
     return res;
 }
+std::string Changetostring(double t) {
+    long long x = (long long)t * 100;
+    std::string res = std::to_string(x);
+    res.insert(res.size() - 2, 1 , '.');
+    return res;
+}
 std::string Bookstore::runline(std::string s) {
     std::vector<std::string> tokens;
     std::string tmp = "";
@@ -233,7 +239,7 @@ std::string Bookstore::runline(std::string s) {
         if (!IsUserInfoValid_1(tokens[1]) || !IsUserInfoValid_1(tokens[2]) || !IsUserInfoValid_3(tokens[3]) || !IsUserInfoValid_2(tokens[4])) {
             throw invalid{};
         }
-        if (accountmanager.getCurrentPrivilege() < 3) {
+        if (accountmanager.getCurrentPrivilege() < 3 || accountmanager.getCurrentPrivilege() <= tokens[3][0] - '0') {
             throw invalid{};
         }
         if (!accountmanager.UserAdd(tokens[1], tokens[2], tokens[3][0] - '0', tokens[4])) {
@@ -275,9 +281,9 @@ std::string Bookstore::runline(std::string s) {
         }
         std::pair<double, double> financeinout = logmanager.ShowFinance(count);
         std::string res = "+ ";
-        res += std::to_string(financeinout.first);
+        res += Changetostring(financeinout.first);
         res += " - ";
-        res += std::to_string(financeinout.second);
+        res += Changetostring(financeinout.second);
         res.push_back('\n');
         return res;
     }else if (tokens[0] == "show") {
@@ -344,7 +350,7 @@ std::string Bookstore::runline(std::string s) {
         if (res < 0) {
             throw invalid{};
         } else {
-            return std::to_string(res);
+            return Changetostring(res);
         }
     } else if (tokens[0] == "select") {
         if (accountmanager.getCurrentPrivilege() < 3) {
