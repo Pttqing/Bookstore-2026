@@ -6,8 +6,11 @@
 #include <iostream>
 #include <vector>
 
-Bookstore::Bookstore() : accountmanager(), bookmanager() {
+Bookstore::Bookstore() : accountmanager(), bookmanager(), logmanager() {
 
+}
+bool Bookstore::IslogInfoValid(std::string s) {
+    return IsBookInfoValid_3(s);
 }
 bool Bookstore::IsUserInfoValid_1(std::string s) {
     if (s.size() > 30) {
@@ -176,6 +179,9 @@ std::string Bookstore::runline(std::string s) {
         if (tokens.size() > 1) {
             throw invalid{};
         }
+        if (accountmanager.getCurrentPrivilege() < 1) {
+            throw invalid{};
+        }
         if (!accountmanager.Logout()) {
             throw invalid{};
         }
@@ -193,6 +199,9 @@ std::string Bookstore::runline(std::string s) {
         return "";
     } else if (tokens[0] == "passwd") {
         if (tokens.size() != 3 && tokens.size() != 4) {
+            throw invalid{};
+        }
+        if (accountmanager.getCurrentPrivilege() < 1) {
             throw invalid{};
         }
         if (tokens.size() == 4) {
@@ -224,12 +233,18 @@ std::string Bookstore::runline(std::string s) {
         if (!IsUserInfoValid_1(tokens[1]) || !IsUserInfoValid_1(tokens[2]) || !IsUserInfoValid_3(tokens[3]) || !IsUserInfoValid_2(tokens[4])) {
             throw invalid{};
         }
+        if (accountmanager.getCurrentPrivilege() < 3) {
+            throw invalid{};
+        }
         if (!accountmanager.UserAdd(tokens[1], tokens[2], tokens[3][0] - '0', tokens[4])) {
             throw invalid{};
         }
         return "";
     } else if (tokens[0] == "delete") {
         if (tokens.size() != 2) {
+            throw invalid{};
+        }
+        if (accountmanager.getCurrentPrivilege() < 7) {
             throw invalid{};
         }
         if (!IsUserInfoValid_1(tokens[1])) {
@@ -241,6 +256,9 @@ std::string Bookstore::runline(std::string s) {
         return "";
     } else if (tokens[0] == "show") {
         if (tokens.size() != 2 && tokens.size() != 1) {
+            throw invalid{};
+        }
+        if (accountmanager.getCurrentPrivilege() < 1) {
             throw invalid{};
         }
         std::string isbn = "", bookname = "", author = "", keyword = "";
@@ -289,6 +307,9 @@ std::string Bookstore::runline(std::string s) {
         if (tokens.size() != 3) {
             throw invalid{};
         }
+        if (accountmanager.getCurrentPrivilege() < 1) {
+            throw invalid{};
+        }
         if (!IsBookInfoValid_1(tokens[1]) || !IsBookInfoValid_3(tokens[2])) {
             throw invalid{};
         }
@@ -300,6 +321,9 @@ std::string Bookstore::runline(std::string s) {
             return std::to_string(res);
         }
     } else if (tokens[0] == "select") {
+        if (accountmanager.getCurrentPrivilege() < 3) {
+            throw invalid{};
+        }
         if (tokens.size() != 2) {
             throw invalid{};
         }
@@ -314,6 +338,9 @@ std::string Bookstore::runline(std::string s) {
             throw invalid{};
         }
         if (tokens.size() <= 1) {
+            throw invalid{};
+        }
+        if (accountmanager.getCurrentPrivilege() < 3) {
             throw invalid{};
         }
         std::string isbn = "", bookname = "", author = "", keyword = "", price_str = "";
@@ -380,6 +407,9 @@ std::string Bookstore::runline(std::string s) {
         if (tokens.size() != 3) {
             throw invalid{};
         }
+        if (accountmanager.getCurrentPrivilege() < 3) {
+            throw invalid{};
+        }
         if (!IsBookInfoValid_3(tokens[1]) || !IsBookInfoValid_4(tokens[2])) {
             throw invalid{};
         }
@@ -389,14 +419,48 @@ std::string Bookstore::runline(std::string s) {
             throw invalid{};
         }
         return "";
-    } else if (tokens[0] == "log") {
-
+    } else if (tokens[0] == "log" && tokens.size() == 1) {
+        if (accountmanager.getCurrentPrivilege() < 7) {
+            throw invalid{};
+        }
+        return "";
     } else if (tokens.size() >= 2 && tokens[0] == "show" && tokens[1] == "finance") {
-
-    } else if (tokens.size() >= 2 && tokens[0] == "report" && tokens[1] == "finance") {
-
-    } else if (tokens.size() >= 2 && tokens[0] == "report" && tokens[1] == "employee") {
-
+        if (accountmanager.getCurrentPrivilege() < 7) {
+            throw invalid{};
+        }
+        if (tokens.size() != 2 && tokens.size() != 3) {
+            throw invalid{};
+        }
+        int count;
+        if (tokens.size() == 2) {
+            count = logmanager.getFiananceSize();
+        } else {
+            if (!IslogInfoValid(tokens[2])) {
+                throw invalid{};
+            }
+            count = Tolong(tokens[2]);
+        }
+        if (count > logmanager.getFiananceSize()) {
+            throw invalid{};
+        }
+        std::pair<double, double> financeinout = logmanager.ShowFinance(count);
+        std::string res = "+ ";
+        res += std::to_string(financeinout.first);
+        res += " - ";
+        res += std::to_string(financeinout.second);
+        res.push_back('\n');
+        return res;
+    } else if (tokens.size() == 2 && tokens[0] == "report" && tokens[1] == "finance") {
+        if (accountmanager.getCurrentPrivilege() < 7) {
+            throw invalid{};
+        }
+        
+        return "";
+    } else if (tokens.size() == 2 && tokens[0] == "report" && tokens[1] == "employee") {
+        if (accountmanager.getCurrentPrivilege() < 7) {
+            throw invalid{};
+        }
+        return "";
     } else {
         throw invalid{};
     }

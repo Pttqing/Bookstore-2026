@@ -3,6 +3,8 @@
 
 #include "BookManager.h"
 #include "AccountManager.h"
+#include "LogManager.h"
+#include <vector>
 
 struct invalid {};
 struct End{};
@@ -11,6 +13,7 @@ class Bookstore {
 private:
     BookManager bookmanager;
     AccountManager accountmanager;
+    LogManager logmanager;
     std::string runline(std::string s);
     //[UserID], [Password], [CurrentPassword], [NewPassword]合法字符集：数字，字母，下划线；最大长度：30。
     bool IsUserInfoValid_1(std::string s);
@@ -28,6 +31,8 @@ private:
     //[Price], [TotalCost]：合法字符集：数字和 .；最大长度：13；
     //合法的输入格式为整数，或带一位或两位小数的十进制数，两种写法的整数部分都必须至少有一位数字；
     bool IsBookInfoValid_4(std::string s);
+    //[Count]：合法字符集：数字；最大长度：10；特殊说明：数值不超过 2'147'483'647。
+    bool IslogInfoValid(std::string s);
     long long Tolong(std::string s);
     double Todouble(std::string s);
 public:

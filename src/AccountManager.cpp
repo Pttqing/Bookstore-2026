@@ -95,7 +95,7 @@ bool AccountManager::UserDelete(std::string userId) {
 }
 int AccountManager::getCurrentPrivilege() {
     if (login_stack.empty()) {
-        return -1;
+        return 0;
     }
     return login_stack[login_stack.size() - 1].privilege;
 }
