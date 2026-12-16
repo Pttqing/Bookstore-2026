@@ -31,7 +31,7 @@ public:
     int SelectBook(std::string ISBN);
     bool Modify(int pos, std::string ISBN, std::string bookname, std::string author, std::string keyword, double price);
     bool ImportBook(int bookpos, long long num, double totalcost);
-    std::string PrintBook(int pos);
+    Book GetBook(int pos);
 };
 
 #endif

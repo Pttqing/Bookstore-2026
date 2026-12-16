@@ -131,21 +131,9 @@ bool BookManager::ImportBook(int pos, long long num, double totalcost) {
     book_river.update(now, pos);
     return true;
 }
-std::string BookManager::PrintBook(int pos) {
-    std::string res = "";
+
+Book BookManager::GetBook(int pos) {
     Book now;
     book_river.read(now, pos);
-    res += now.ISBN;
-    res.push_back('\t');
-    res += now.bookname;
-    res.push_back('\t');
-    res += now.author;
-    res.push_back('\t');
-    res += now.keyword;
-    res.push_back('\t');
-    res += std::to_string(now.price);
-    res.push_back('\t');
-    res += std::to_string(now.num);
-    res.push_back('\n');
-    return res;
+    return now;
 }

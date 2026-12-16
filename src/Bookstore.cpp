@@ -9,6 +9,12 @@
 Bookstore::Bookstore() : accountmanager(), bookmanager(), logmanager() {
 
 }
+std::string Bookstore::Changetostring(double t) {
+    long long x = (long long)t * 100;
+    std::string res = std::to_string(x);
+    res.insert(res.size() - 2, 1 , '.');
+    return res;
+}
 bool Bookstore::IslogInfoValid(std::string s) {
     return IsBookInfoValid_3(s);
 }
@@ -125,12 +131,6 @@ double Bookstore::Todouble(std::string s){
         return res;
     }
     res /= dotflag;
-    return res;
-}
-std::string Changetostring(double t) {
-    long long x = (long long)t * 100;
-    std::string res = std::to_string(x);
-    res.insert(res.size() - 2, 1 , '.');
     return res;
 }
 std::string Bookstore::runline(std::string s) {
@@ -332,7 +332,19 @@ std::string Bookstore::runline(std::string s) {
         }
         std::string res;
         for (int i = 0; i < res_book.size(); i++) {
-            res = res + bookmanager.PrintBook(res_book[i]);
+            Book now = bookmanager.GetBook(res_book[i]);
+            res += now.ISBN;
+            res.push_back('\t');
+            res += now.bookname;
+            res.push_back('\t');
+            res += now.author;
+            res.push_back('\t');
+            res += now.keyword;
+            res.push_back('\t');
+            res += Changetostring(now.price);
+            res.push_back('\t');
+            res += std::to_string(now.num);
+            res.push_back('\n');
         }
         return res;
     } else if (tokens[0] == "buy") {
