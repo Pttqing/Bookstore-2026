@@ -57,6 +57,7 @@ bool Bookstore::IsBookInfoValid_1(std::string s) {
             return false;
         }
     }
+    // std::cout << "isbnok\n";
     return true;
 }
 bool Bookstore::IsBookInfoValid_2(std::string s) {
@@ -65,9 +66,11 @@ bool Bookstore::IsBookInfoValid_2(std::string s) {
     }
     for (auto x : s) {
         if (!std::isprint(x) || x == '\"') {
+            // std::cout << s << " " << x << "\n";
             return false;
         }
     }
+    // std::cout << "otherok\n";
     return true;
 }
 //[Quantity]合法字符集：数字；最大长度：10；特殊说明：数值不超过 2'147'483'647。
@@ -475,8 +478,11 @@ std::string Bookstore::runline(std::string s) {
                 throw invalid{};
             }
         }
+        // std::cerr << keyword << " " << IsmodifyKeyValid(keyword) << "\n";
         if ((isbn != "" && !IsBookInfoValid_1(isbn)) || (bookname != "" && !IsBookInfoValid_2(bookname)) || (price_str != "" && !IsBookInfoValid_4(price_str)) || 
-            (author != "" && !IsUserInfoValid_2(author)) || (keyword != "" && !IsBookInfoValid_2(keyword))) {
+            (author != "" && !IsBookInfoValid_2(author)) || (keyword != "" && !IsBookInfoValid_2(keyword))) {
+            // std::cout << isbn << " " << bookname << " " << price_str << " " << author << " " <<keyword << "\n";
+            // std::cout << "hereout\n" << IsBookInfoValid_2(keyword) << "\n" << author << "\n" << IsBookInfoValid_2(author)  << "\n"; 
             throw invalid{};
         }
         if (price_str != "") {
@@ -484,7 +490,7 @@ std::string Bookstore::runline(std::string s) {
         } else {
             price = -1;
         }
-        // std::cerr << keyword << " " << IsmodifyKeyValid(keyword) << "\n";
+        
         if (keyword != "" && !IsmodifyKeyValid(keyword)) {
             throw invalid{};
         }
