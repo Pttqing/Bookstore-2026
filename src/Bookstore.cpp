@@ -258,13 +258,13 @@ std::string Bookstore::runline(std::string s) {
                 if (bookname == "") {
                     throw invalid{};
                 }
-            } else if (tokens[1].substr(0, 8) == "-author=\"" && tokens[1][tokens[1].size() - 1] == '\"') {
-                author = tokens[1].substr(8, tokens[1].size() - 9);
+            } else if (tokens[1].substr(0, 9) == "-author=\"" && tokens[1][tokens[1].size() - 1] == '\"') {
+                author = tokens[1].substr(9, tokens[1].size() - 10);
                 if (author == "") {
                     throw invalid{};
                 }
-            } else if (tokens[1].substr(0, 9) == "-keyword=" && tokens[1][tokens[1].size() - 1] == '\"') {
-                keyword = tokens[1].substr(9, tokens[1].size() - 10);
+            } else if (tokens[1].substr(0, 10) == "-keyword=\"" && tokens[1][tokens[1].size() - 1] == '\"') {
+                keyword = tokens[1].substr(10, tokens[1].size() - 11);
                 if (keyword == "") {
                     throw invalid{};
                 }
@@ -335,19 +335,19 @@ std::string Bookstore::runline(std::string s) {
                 if (bookname == "") {
                     throw invalid{};
                 }
-            } else if (tokens[i].substr(0, 8) == "-author=\"" && tokens[i][tokens[i].size() - 1] == '\"') {
+            } else if (tokens[i].substr(0, 9) == "-author=\"" && tokens[i][tokens[i].size() - 1] == '\"') {
                 if (author != "") {
                     throw invalid{}; 
                 }
-                author = tokens[i].substr(8, tokens[i].size() - 9);
+                author = tokens[i].substr(9, tokens[i].size() - 10);
                 if (author == "") {
                     throw invalid{};
                 }
-            } else if (tokens[i].substr(0, 9) == "-keyword=" && tokens[i][tokens[i].size() - 1] == '\"') {
+            } else if (tokens[i].substr(0, 10) == "-keyword=\"" && tokens[i][tokens[i].size() - 1] == '\"') {
                 if (keyword != "") {
                     throw invalid{}; 
                 }
-                keyword = tokens[i].substr(9, tokens[i].size() - 10);
+                keyword = tokens[i].substr(10, tokens[i].size() - 11);
                 if (keyword == "") {
                     throw invalid{};
                 }
@@ -369,6 +369,8 @@ std::string Bookstore::runline(std::string s) {
         }
         if (price_str != "") {
             price = Todouble(price_str);
+        } else {
+            price = -1;
         }
         if (!bookmanager.Modify(pos, isbn, bookname, author, keyword, price)) {
             throw invalid{};

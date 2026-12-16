@@ -43,6 +43,9 @@ double BookManager::BuyBook(std::string ISBN, int Quantity) {
     }
     Book now;
     book_river.read(now, pos);
+    if (now.num < Quantity) {
+        return -1;
+    }
     now.num -= Quantity;
     book_river.update(now, pos);
     return now.price * Quantity;
