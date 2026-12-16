@@ -1,5 +1,6 @@
 #include "BookManager.h"
 #include <filesystem>
+#include <iostream>
 #include <string>
 #include <vector>
 #include <algorithm>
@@ -62,6 +63,7 @@ int BookManager::Addbook(std::string ISBN) {
 
 int BookManager::SelectBook(std::string ISBN) {
     int pos = Getbook(ISBN);
+    // std::cerr << ISBN << " " << pos << "\n";
     if (pos == -1) {
         pos = Addbook(ISBN);
     }
