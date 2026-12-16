@@ -11,9 +11,9 @@ Bookstore::Bookstore() : accountmanager(), bookmanager(), logmanager() {
 }
 std::string Bookstore::Changetostring(double t) {
     long long x = (long long)(t * 100);
-    std::string res = std::to_string(x);
-    res.insert(res.size() - 2, 1 , '.');
-    return res;
+    long long intpart = x / 100;
+    long long smallpart = x % 100;
+    return std::to_string(intpart) + "." + std::to_string(smallpart);
 }
 bool Bookstore::IslogInfoValid(std::string s) {
     return IsBookInfoValid_3(s);
