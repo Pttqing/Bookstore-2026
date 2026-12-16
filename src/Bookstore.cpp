@@ -370,10 +370,11 @@ std::string Bookstore::runline(std::string s) {
         }
         long long quantity = Tolong(tokens[2]);
         double res = bookmanager.BuyBook(tokens[1], quantity);
+        logmanager.InsertFinance(res);
         if (res < 0) {
             throw invalid{};
         } else {
-            return Changetostring(res);
+            return Changetostring(res) + "\n";
         }
     } else if (tokens[0] == "select") {
         if (accountmanager.getCurrentPrivilege() < 3) {
@@ -473,6 +474,7 @@ std::string Bookstore::runline(std::string s) {
         if (!bookmanager.ImportBook(accountmanager.getCurrentSelectBook(), quantity, totalcost)) {
             throw invalid{};
         }
+        logmanager.InsertFinance(-totalcost);
         return "";
     } else if (tokens[0] == "log" && tokens.size() == 1) {
         if (accountmanager.getCurrentPrivilege() < 7) {
