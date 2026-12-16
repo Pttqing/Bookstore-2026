@@ -20,15 +20,15 @@ int AccountManager::GetAccount(std::string userId) {
     }
 }
 
-void AccountManager::Login(std::string userId, std::string password, bool isPrivilegeBigger) {
+bool AccountManager::Login(std::string userId, std::string password, bool isPrivilegeBigger) {
     int pos = GetAccount(userId);
     if (pos == -1) {
-        return ;
+        return false;
     }
     Account now;
     account_river.read(now, pos);
     if (!isPrivilegeBigger && password != now.password) {
-        return ;
+        return false;
     }
     LoginStatus tmp;
     tmp.privilege = now.privilege;
@@ -36,10 +36,11 @@ void AccountManager::Login(std::string userId, std::string password, bool isPriv
     std::strcpy(tmp.userId, now.userId);
     login_stack.push_back(tmp);
     account_river.update(now, pos);
+    return true;
 }
-void AccountManager::Logout() {
+bool AccountManager::Logout() {
     if (login_stack.empty()) {
-        return ;
+        return false;
     }
     std::string userId = login_stack[login_stack.size() - 1].userId;
     int pos = GetAccount(userId);
@@ -47,11 +48,12 @@ void AccountManager::Logout() {
     account_river.read(now, pos);
     account_river.update(now, pos);
     login_stack.pop_back();
+    return true;
 }
-void AccountManager::UserAdd(std::string userId, std::string password, int privilege, std::string userName) {
+bool AccountManager::UserAdd(std::string userId, std::string password, int privilege, std::string userName) {
     int pos = GetAccount(userId);
     if (pos != -1) {
-        return ;
+        return false;
     }
     Account new_account;
     std::strcpy(new_account.password, password.c_str());
@@ -61,30 +63,56 @@ void AccountManager::UserAdd(std::string userId, std::string password, int privi
     int new_pos = account_river.write(new_account);
     account_pos.insert(userId, new_pos);
 }
-void AccountManager::ChangePassword(std::string userId, std::string currentPassword, std::string newPassword, bool isPrivilegeSeven) {
+bool AccountManager::ChangePassword(std::string userId, std::string currentPassword, std::string newPassword, bool isPrivilegeSeven) {
     int pos = GetAccount(userId);
     if (pos == -1) {
-        return ;
+        return false;
     }
     Account now;
     account_river.read(now, pos);
     if (!isPrivilegeSeven && currentPassword != now.password) {
-        return ;
+        return false;
     }
     std::strcpy(now.password, newPassword.c_str());
     account_river.update(now, pos);
+    return true;
 }
-void AccountManager::UserDelete(std::string userId) {
+bool AccountManager::UserDelete(std::string userId) {
     int pos = GetAccount(userId);
     if (pos == -1) {
-        return ;
+        return false;
     }
     Account now;
     account_river.read(now, pos);
     for (auto x : login_stack) {
         if (userId == x.userId) {
-            return ;
+            return false;
         }
     }
     account_pos.erase(userId, pos);
+    return true;
+}
+int AccountManager::getCurrentPrivilege() {
+    if (login_stack.empty()) {
+        return -1;
+    }
+    return login_stack[login_stack.size() - 1].privilege;
+}
+int AccountManager::getCurrentSelectBook() {
+    if (login_stack.empty()) {
+        return -2;
+    }
+    return login_stack[login_stack.size() - 1].selectbook;
+}
+int AccountManager::getTargetPrivilege(std::string userId) {
+    int pos = GetAccount(userId);
+    if (pos == -1) {
+        return -1;
+    }
+    Account now;
+    account_river.read(now, pos);
+    return now.privilege;
+}
+void AccountManager::selectBook(int book_pos) {
+    login_stack[login_stack.size() - 1].selectbook = book_pos;
 }

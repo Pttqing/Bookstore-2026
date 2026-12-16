@@ -271,3 +271,20 @@ std::vector<int> DataBase::find(std::string index) {
     }
     return res;
 }
+std::vector<int> DataBase::getall() {
+    std::vector<int> res;
+    if (!head_pos) {
+        return res;
+    }
+    HeadNode head;
+    while (head_pos) {
+        head_river.read(head, head_pos);
+        Contents contents;
+        content_river.read(contents, head.content_pos);
+        for (int i = 0; i < head.content_size; i++) {
+            res.push_back(contents.content[i].value);
+        }
+        head_pos = head.nxt;
+    }
+    return res;
+}

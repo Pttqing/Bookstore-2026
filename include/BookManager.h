@@ -9,9 +9,9 @@
 const int MAXISBN = 20, MAXLEN = 60;
 
 struct Book {
-    char ISBN[MAXISBN + 1], bookname[MAXLEN + 1], author[MAXLEN + 1], keyword[MAXLEN + 1];
-    long long num;
-    double price;
+    char ISBN[MAXISBN + 1] = "", bookname[MAXLEN + 1] = "", author[MAXLEN + 1] = "", keyword[MAXLEN + 1] = "";
+    long long num = 0;
+    double price = 0;
 };
 
 class BookManager {
@@ -23,14 +23,15 @@ private:
     DataBase keyword_pos;
     int Getbook(std::string isbn);
     int Addbook(std::string isbn);
+    std::vector<std::string> GetKeyWord(std::string keyword);
 public:
     BookManager();
-    std::vector<Book> SearchBook(std::string ISBN, std::string bookname, std::string author, std::string keyword);
+    std::vector<int> SearchBook(std::string ISBN, std::string bookname, std::string author, std::string keyword);
     double BuyBook(std::string ISBN, int Quantity);
     int SelectBook(std::string ISBN);
-    void Modify(int pos, std::string ISBN, std::string bookname, std::string author, std::string keyword, long long price);
-    void ImportBook(int bookpos, long long num, double totalcost);
-    void PrintBook(int pos);
+    bool Modify(int pos, std::string ISBN, std::string bookname, std::string author, std::string keyword, double price);
+    bool ImportBook(int bookpos, long long num, double totalcost);
+    std::string PrintBook(int pos);
 };
 
 #endif

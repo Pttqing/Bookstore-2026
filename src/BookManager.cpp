@@ -1,5 +1,6 @@
 #include "BookManager.h"
 #include <filesystem>
+#include <string>
 #include <vector>
 
 int BookManager::Getbook(std::string isbn) {
@@ -17,27 +18,20 @@ BookManager::BookManager() : book_river("book_contents_file"), isbn_pos("isbn_po
         book_river.initialise();
     }
 }
-std::vector<Book> BookManager::SearchBook(std::string ISBN, std::string bookname, std::string author, std::string keyword) {
+std::vector<int> BookManager::SearchBook(std::string ISBN, std::string bookname, std::string author, std::string keyword) {
     std::vector<int> pos;
     if (ISBN != "") {
         pos = isbn_pos.find(ISBN);
-    }
-    if (bookname != "") {
+    } else if (bookname != "") {
         pos = name_pos.find(bookname);
-    }
-    if (author != "") {
+    } else if (author != "") {
         pos = author_pos.find(author);
-    }
-    if (keyword != "") {
+    } else if (keyword != "") {
         pos = keyword_pos.find(keyword);
+    } else {
+        pos = isbn_pos.getall();
     }
-    Book now;
-    std::vector<Book> res;
-    for (auto x : pos) {
-        book_river.read(now, x);
-        res.push_back(now);
-    }
-    return res;
+    return pos;
 }
 double BookManager::BuyBook(std::string ISBN, int Quantity) {
     if (Quantity <= 0) {
@@ -50,6 +44,7 @@ double BookManager::BuyBook(std::string ISBN, int Quantity) {
     Book now;
     book_river.read(now, pos);
     now.num -= Quantity;
+    book_river.update(now, pos);
     return now.price * Quantity;
 }
 
@@ -68,12 +63,29 @@ int BookManager::SelectBook(std::string ISBN) {
     }
     return pos;
 }
-void BookManager::Modify(int pos, std::string ISBN, std::string bookname, std::string author, std::string keyword, long long price) {
+
+std::vector<std::string> BookManager::GetKeyWord(std::string keyword) {
+    std::string key = "";
+    std::vector<std::string> res;
+    for (int i = 0; i < keyword.size(); i++) {
+        if (keyword[i] == '|') {
+            res.push_back(key);
+            continue;
+        }
+        key.push_back(keyword[i]);
+    }
+    return res;
+}
+
+bool BookManager::Modify(int pos, std::string ISBN, std::string bookname, std::string author, std::string keyword, double price) {
     Book now;
     book_river.read(now, pos);
     if (ISBN != "") {
         if (ISBN == now.ISBN) {
-            return ;
+            return false;
+        }
+        if (Getbook(ISBN) != -1) {
+            return false;
         }
         isbn_pos.erase(now.ISBN, pos);
         std::strcpy(now.ISBN, ISBN.c_str());
@@ -82,7 +94,7 @@ void BookManager::Modify(int pos, std::string ISBN, std::string bookname, std::s
     if (bookname != "") {
         name_pos.erase(now.bookname, pos);
         std::strcpy(now.bookname, bookname.c_str());
-        isbn_pos.insert(now.bookname, pos);
+        name_pos.insert(now.bookname, pos);
     }
     if (author != "") {
         author_pos.erase(now.author, pos);
@@ -90,14 +102,47 @@ void BookManager::Modify(int pos, std::string ISBN, std::string bookname, std::s
         author_pos.insert(now.author, pos);
     }
     if (keyword != "") {
-        // std::vector<std::string> keyword;
+        std::vector<std::string> key = GetKeyWord(now.keyword);
+        for (auto x : key) {
+            keyword_pos.erase(x, pos);
+        }
+        std::strcpy(now.keyword, keyword.c_str());
+        key = GetKeyWord(keyword);
+        for (auto x : key) {
+            keyword_pos.insert(x, pos);
+        }
     }
     if (price != -1) {
         now.price = price;
     }
     book_river.update(now, pos);
-
+    return true;
 }
-void BookManager::ImportBook(int bookpos, long long num, double totalcost) {
-
+bool BookManager::ImportBook(int pos, long long num, double totalcost) {
+    if (num <= 0 || pos <= 0 || totalcost <= 0) {
+        return false;
+    }
+    Book now;
+    book_river.read(now, pos);
+    now.num += num;
+    book_river.update(now, pos);
+    return true;
+}
+std::string BookManager::PrintBook(int pos) {
+    std::string res = "";
+    Book now;
+    book_river.read(now, pos);
+    res += now.ISBN;
+    res.push_back('\t');
+    res += now.bookname;
+    res.push_back('\t');
+    res += now.author;
+    res.push_back('\t');
+    res += now.keyword;
+    res.push_back('\t');
+    res += std::to_string(now.price);
+    res.push_back('\t');
+    res += std::to_string(now.num);
+    res.push_back('\n');
+    return res;
 }

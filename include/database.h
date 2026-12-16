@@ -39,6 +39,7 @@ public:
     void insert(std::string index, int value);
     void erase(std::string index, int value);
     std::vector<int> find(std::string index);
+    std::vector<int> getall();
 };
 
 

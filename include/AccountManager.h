@@ -26,11 +26,15 @@ private:
     int GetAccount(std::string userId);
 public:
     AccountManager();
-    void Login(std::string userId, std::string password, bool isPrivilegeBigger);
-    void Logout();
-    void UserAdd(std::string userId, std::string password, int privilege, std::string userName);
-    void ChangePassword(std::string userId, std::string currentPassword, std::string newPassword, bool isPrivilegeSeven);
-    void UserDelete(std::string userId);
+    bool Login(std::string userId, std::string password, bool isPrivilegeBigger);
+    bool Logout();
+    bool UserAdd(std::string userId, std::string password, int privilege, std::string userName);
+    bool ChangePassword(std::string userId, std::string currentPassword, std::string newPassword, bool isPrivilegeSeven);
+    bool UserDelete(std::string userId);
+    void selectBook(int book_pos);
+    int getCurrentPrivilege();
+    int getTargetPrivilege(std::string userId);
+    int getCurrentSelectBook();
 };
 
 #endif
