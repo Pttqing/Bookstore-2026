@@ -131,6 +131,9 @@ std::string Bookstore::runline(std::string s) {
             tmp.push_back(s[i]);
         }
     }
+    if (tmp != "") {
+        tokens.push_back(tmp);
+    }
     if (tokens.empty()) {
         return "";
     }
