@@ -33,6 +33,8 @@ private:
     bool IsBookInfoValid_4(std::string s);
     //[Count]：合法字符集：数字；最大长度：10；特殊说明：数值不超过 2'147'483'647。
     bool IslogInfoValid(std::string s);
+    //不重复信息段，每段信息长度至少为 1
+    bool IsmodifyKeyValid(std::string s);
     long long Tolong(std::string s);
     double Todouble(std::string s);
     std::string Changetostring(double t);

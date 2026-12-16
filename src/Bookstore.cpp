@@ -5,6 +5,7 @@
 #include <string>
 #include <iostream>
 #include <vector>
+#include <unordered_map>
 
 Bookstore::Bookstore() : accountmanager(), bookmanager(), logmanager() {
 
@@ -137,6 +138,28 @@ double Bookstore::Todouble(std::string s){
     res /= dotflag;
     return res;
 }
+bool Bookstore::IsmodifyKeyValid(std::string s) {
+    s += "|";
+    std::string tmp = "";
+    std::unordered_map<std::string, bool> vis;
+    vis.clear();
+    for (int i = 0; i < s.size(); i++) {
+        if (s[i] == '|') {
+            if (tmp == "") {
+                return false;
+            }
+            // std::cout << tmp << " : is?\n";
+            if (vis.find(tmp) != vis.end()) {
+                return false;
+            }
+            vis[tmp] = 1;
+            tmp = "";
+        } else {
+            tmp.push_back(s[i]);
+        }
+    }
+    return true;
+}
 std::string Bookstore::runline(std::string s) {
     std::vector<std::string> tokens;
     std::string tmp = "";
@@ -244,6 +267,9 @@ std::string Bookstore::runline(std::string s) {
             throw invalid{};
         }
         if (accountmanager.getCurrentPrivilege() < 3 || accountmanager.getCurrentPrivilege() <= tokens[3][0] - '0') {
+            throw invalid{};
+        }
+        if (tokens[3][0] - '0' != 1 && tokens[3][0] - '0' != 3 && tokens[3][0] - '0' != 7) {
             throw invalid{};
         }
         if (!accountmanager.UserAdd(tokens[1], tokens[2], tokens[3][0] - '0', tokens[4])) {
@@ -457,6 +483,10 @@ std::string Bookstore::runline(std::string s) {
             price = Todouble(price_str);
         } else {
             price = -1;
+        }
+        // std::cerr << keyword << " " << IsmodifyKeyValid(keyword) << "\n";
+        if (keyword != "" && !IsmodifyKeyValid(keyword)) {
+            throw invalid{};
         }
         if (!bookmanager.Modify(pos, isbn, bookname, author, keyword, price)) {
             throw invalid{};
