@@ -326,7 +326,7 @@ std::string Bookstore::runline(std::string s) {
                 throw invalid{};
             }
             if ((isbn != "" && !IsBookInfoValid_1(isbn)) || (bookname != "" && !IsBookInfoValid_2(bookname)) ||
-                (author != "" && !IsUserInfoValid_2(author)) || (keyword != "" && !IsBookInfoValid_2(keyword))) {
+                (author != "" && !IsBookInfoValid_2(author)) || (keyword != "" && !IsBookInfoValid_2(keyword))) {
                 throw invalid{};
             }
             if (keyword != "") {
@@ -370,10 +370,10 @@ std::string Bookstore::runline(std::string s) {
         }
         long long quantity = Tolong(tokens[2]);
         double res = bookmanager.BuyBook(tokens[1], quantity);
-        logmanager.InsertFinance(res);
         if (res < 0) {
             throw invalid{};
         } else {
+            logmanager.InsertFinance(res);
             return Changetostring(res) + "\n";
         }
     } else if (tokens[0] == "select") {
