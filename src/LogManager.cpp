@@ -27,13 +27,13 @@ std::pair<double, double> LogManager::ShowFinance(int count) {
     }
     return std::make_pair(in_res, out_res);
 }
-void LogManager::InsertFianance(double finance) {
+void LogManager::InsertFinance(double finance) {
     finance_size++;
     Finance tmp;
     tmp.pre = finance_head_pos;
     tmp.val = finance;
     finance_head_pos = finance_river.write(tmp);
 }
-int LogManager::getFiananceSize() {
+int LogManager::getFinanceSize() {
     return finance_size;
 }

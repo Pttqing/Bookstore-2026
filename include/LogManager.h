@@ -11,9 +11,9 @@ private:
     int finance_head_pos, finance_size;
 public:
     LogManager();
-    int getFiananceSize();
+    int getFinanceSize();
     std::pair<double, double> ShowFinance(int count);
-    void InsertFianance(double finance);
+    void InsertFinance(double finance);
     // void ReportFinance();
     // void ReportEmployee();
     // void ShowLog();

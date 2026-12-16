@@ -254,7 +254,33 @@ std::string Bookstore::runline(std::string s) {
             throw invalid{};
         }
         return "";
-    } else if (tokens[0] == "show") {
+    } else if (tokens.size() >= 2 && tokens[0] == "show" && tokens[1] == "finance") {
+        if (accountmanager.getCurrentPrivilege() < 7) {
+            throw invalid{};
+        }
+        if (tokens.size() != 2 && tokens.size() != 3) {
+            throw invalid{};
+        }
+        int count;
+        if (tokens.size() == 2) {
+            count = logmanager.getFinanceSize();
+        } else {
+            if (!IslogInfoValid(tokens[2])) {
+                throw invalid{};
+            }
+            count = Tolong(tokens[2]);
+        }
+        if (count > logmanager.getFinanceSize()) {
+            throw invalid{};
+        }
+        std::pair<double, double> financeinout = logmanager.ShowFinance(count);
+        std::string res = "+ ";
+        res += std::to_string(financeinout.first);
+        res += " - ";
+        res += std::to_string(financeinout.second);
+        res.push_back('\n');
+        return res;
+    }else if (tokens[0] == "show") {
         if (tokens.size() != 2 && tokens.size() != 1) {
             throw invalid{};
         }
@@ -424,32 +450,6 @@ std::string Bookstore::runline(std::string s) {
             throw invalid{};
         }
         return "";
-    } else if (tokens.size() >= 2 && tokens[0] == "show" && tokens[1] == "finance") {
-        if (accountmanager.getCurrentPrivilege() < 7) {
-            throw invalid{};
-        }
-        if (tokens.size() != 2 && tokens.size() != 3) {
-            throw invalid{};
-        }
-        int count;
-        if (tokens.size() == 2) {
-            count = logmanager.getFiananceSize();
-        } else {
-            if (!IslogInfoValid(tokens[2])) {
-                throw invalid{};
-            }
-            count = Tolong(tokens[2]);
-        }
-        if (count > logmanager.getFiananceSize()) {
-            throw invalid{};
-        }
-        std::pair<double, double> financeinout = logmanager.ShowFinance(count);
-        std::string res = "+ ";
-        res += std::to_string(financeinout.first);
-        res += " - ";
-        res += std::to_string(financeinout.second);
-        res.push_back('\n');
-        return res;
     } else if (tokens.size() == 2 && tokens[0] == "report" && tokens[1] == "finance") {
         if (accountmanager.getCurrentPrivilege() < 7) {
             throw invalid{};
