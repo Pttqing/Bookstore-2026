@@ -73,9 +73,13 @@ std::vector<std::string> BookManager::GetKeyWord(std::string keyword) {
     for (int i = 0; i < keyword.size(); i++) {
         if (keyword[i] == '|') {
             res.push_back(key);
+            key = "";
             continue;
         }
         key.push_back(keyword[i]);
+    }
+    if(key != "") {
+        res.push_back(key);
     }
     return res;
 }

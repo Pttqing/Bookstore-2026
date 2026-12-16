@@ -325,6 +325,13 @@ std::string Bookstore::runline(std::string s) {
                 (author != "" && !IsUserInfoValid_2(author)) || (keyword != "" && !IsBookInfoValid_2(keyword))) {
                 throw invalid{};
             }
+            if (keyword != "") {
+                for (auto x : keyword) {
+                    if (x == '|') {
+                        throw invalid{};
+                    }
+                }
+            }
             res_book = bookmanager.SearchBook(isbn, bookname, author, keyword);
         }
         if (res_book.size() == 0) {
