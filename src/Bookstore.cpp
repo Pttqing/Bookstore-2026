@@ -10,12 +10,12 @@ Bookstore::Bookstore() : accountmanager(), bookmanager(), logmanager() {
 
 }
 std::string Bookstore::Changetostring(double t) {
-    long long x = (long long)(t * 100);
+    long long x = (long long)(t * 100 + 0.5);
     long long intpart = x / 100;
     long long smallpart = x % 100;
     std::string smallstr = std::to_string(smallpart);
     if (smallstr.size() < 2) {
-        smallstr.push_back('0');
+        smallstr = "0" + smallstr;
     }
     return std::to_string(intpart) + "." + smallstr;
 }
@@ -283,6 +283,9 @@ std::string Bookstore::runline(std::string s) {
         if (count > logmanager.getFinanceSize()) {
             throw invalid{};
         }
+        if (count == 0) {
+            return "\n";
+        }
         std::pair<double, double> financeinout = logmanager.ShowFinance(count);
         std::string res = "+ ";
         res += Changetostring(financeinout.first);
@@ -341,20 +344,20 @@ std::string Bookstore::runline(std::string s) {
         if (res_book.size() == 0) {
             return "\n";
         }
+        std::vector<Book> now = bookmanager.SortBook(res_book);
         std::string res;
         for (int i = 0; i < res_book.size(); i++) {
-            Book now = bookmanager.GetBook(res_book[i]);
-            res += now.ISBN;
+            res += now[i].ISBN;
             res.push_back('\t');
-            res += now.bookname;
+            res += now[i].bookname;
             res.push_back('\t');
-            res += now.author;
+            res += now[i].author;
             res.push_back('\t');
-            res += now.keyword;
+            res += now[i].keyword;
             res.push_back('\t');
-            res += Changetostring(now.price);
+            res += Changetostring(now[i].price);
             res.push_back('\t');
-            res += std::to_string(now.num);
+            res += std::to_string(now[i].num);
             res.push_back('\n');
         }
         return res;

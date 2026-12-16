@@ -12,6 +12,9 @@ struct Book {
     char ISBN[MAXISBN + 1] = "", bookname[MAXLEN + 1] = "", author[MAXLEN + 1] = "", keyword[MAXLEN + 1] = "";
     long long num = 0;
     double price = 0;
+    bool operator < (const Book &x) const {
+        return strcmp(ISBN, x.ISBN) < 0;
+    }
 };
 
 class BookManager {
@@ -32,6 +35,7 @@ public:
     bool Modify(int pos, std::string ISBN, std::string bookname, std::string author, std::string keyword, double price);
     bool ImportBook(int bookpos, long long num, double totalcost);
     Book GetBook(int pos);
+    std::vector<Book> SortBook(std::vector<int> pos);
 };
 
 #endif

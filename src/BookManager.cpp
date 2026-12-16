@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <string>
 #include <vector>
+#include <algorithm>
 
 int BookManager::Getbook(std::string isbn) {
     std::vector<int> res = isbn_pos.find(isbn);
@@ -140,4 +141,12 @@ Book BookManager::GetBook(int pos) {
     Book now;
     book_river.read(now, pos);
     return now;
+}
+std::vector<Book> BookManager::SortBook(std::vector<int> pos) {
+    std::vector<Book> book;
+    for (int i = 0; i < pos.size(); i++) {
+        book.push_back(GetBook(pos[i]));
+    }
+    std::sort(book.begin(), book.end());
+    return book;
 }
