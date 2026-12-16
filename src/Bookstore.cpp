@@ -10,7 +10,7 @@ Bookstore::Bookstore() : accountmanager(), bookmanager(), logmanager() {
 
 }
 std::string Bookstore::Changetostring(double t) {
-    long long x = (long long)t * 100;
+    long long x = (long long)(t * 100);
     std::string res = std::to_string(x);
     res.insert(res.size() - 2, 1 , '.');
     return res;
