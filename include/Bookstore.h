@@ -5,6 +5,7 @@
 #include "AccountManager.h"
 
 struct invalid {};
+struct End{};
 
 class Bookstore {
 private:

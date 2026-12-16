@@ -62,6 +62,7 @@ bool AccountManager::UserAdd(std::string userId, std::string password, int privi
     new_account.privilege = privilege;
     int new_pos = account_river.write(new_account);
     account_pos.insert(userId, new_pos);
+    return true;
 }
 bool AccountManager::ChangePassword(std::string userId, std::string currentPassword, std::string newPassword, bool isPrivilegeSeven) {
     int pos = GetAccount(userId);

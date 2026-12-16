@@ -1,10 +1,12 @@
 #include "Bookstore.h"
+#include "AccountManager.h"
+#include "BookManager.h"
 #include <cctype>
 #include <string>
 #include <iostream>
 #include <vector>
 
-Bookstore::Bookstore() {
+Bookstore::Bookstore() : accountmanager(), bookmanager() {
 
 }
 bool Bookstore::IsUserInfoValid_1(std::string s) {
@@ -116,6 +118,9 @@ double Bookstore::Todouble(std::string s){
         res = res * 10 + s[i] - '0';
         dotflag *= 10;
     }
+    if (dotflag == 0) {
+        return res;
+    }
     res /= dotflag;
     return res;
 }
@@ -138,7 +143,11 @@ std::string Bookstore::runline(std::string s) {
         return "";
     }
     if (tokens[0] == "quit" || tokens[0] == "exit") {
-        return "";
+        if (tokens.size() != 1) {
+            throw invalid{};
+        } else {
+            throw End{};
+        }
     } else if (tokens[0] == "su") {
         if (tokens.size() != 2 && tokens.size() != 3) {
             throw invalid{};
@@ -358,7 +367,9 @@ std::string Bookstore::runline(std::string s) {
             (author != "" && !IsUserInfoValid_2(author)) || (keyword != "" && !IsBookInfoValid_2(keyword))) {
             throw invalid{};
         }
-        price = Todouble(price_str);
+        if (price_str != "") {
+            price = Todouble(price_str);
+        }
         if (!bookmanager.Modify(pos, isbn, bookname, author, keyword, price)) {
             throw invalid{};
         }
@@ -367,7 +378,7 @@ std::string Bookstore::runline(std::string s) {
         if (tokens.size() != 3) {
             throw invalid{};
         }
-        if (!IsBookInfoValid_3(tokens[1]) || IsBookInfoValid_4(tokens[2])) {
+        if (!IsBookInfoValid_3(tokens[1]) || !IsBookInfoValid_4(tokens[2])) {
             throw invalid{};
         }
         long long quantity = Tolong(tokens[1]);
@@ -399,6 +410,8 @@ void Bookstore::run() {
             std::cout << res;
         } catch (const invalid) {
             std::cout << "Invalid\n";
+        } catch(const End) {
+            return ;
         }
     }
 }
