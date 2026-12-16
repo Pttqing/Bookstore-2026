@@ -27,7 +27,7 @@ bool Bookstore::IsUserInfoValid_1(std::string s) {
         return false;
     }
     for (auto x : s) {
-        if (!(x >= '0' && x <= '9') && !(x >= 'a' && x <= 'z') && !(x == '_')) {
+        if (!(x >= '0' && x <= '9') && !(x >= 'a' && x <= 'z') && !(x >= 'A' && x <= 'Z') && !(x == '_')) {
             return false;
         }
     }
