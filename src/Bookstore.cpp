@@ -13,7 +13,11 @@ std::string Bookstore::Changetostring(double t) {
     long long x = (long long)(t * 100);
     long long intpart = x / 100;
     long long smallpart = x % 100;
-    return std::to_string(intpart) + "." + std::to_string(smallpart);
+    std::string smallstr = std::to_string(smallpart);
+    if (smallstr.size() < 2) {
+        smallstr.push_back('0');
+    }
+    return std::to_string(intpart) + "." + smallstr;
 }
 bool Bookstore::IslogInfoValid(std::string s) {
     return IsBookInfoValid_3(s);
